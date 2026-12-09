@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHK Lagerlogistik Trainer</title>
+<meta name="claude:search" content="Prüfungstrainer mit Multiple-Choice-Fragen auf Deutsch zur IHK-Abschlussprüfung Fachkraft für Lagerlogistik. Man übt mit sofortiger Erklärung oder simuliert eine Prüfung mit Zeitlimit, Punkten und IHK-Note. Der Fortschritt erscheint als Palettenregal, in dem jede Frage ein Lagerfach füllt; die Fragen sehen aus wie Lagerplatzetiketten mit Barcode. Auch: Quiz, Lernkarten, Prüfungsvorbereitung Lager und Logistik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and exact like a well-run warehouse
+   IDEA each question is a Lagerplatz label; the session is a pallet rack being filled
+   PICTURE the rack: blue uprights, orange beams, one pallet per question, coloured by result
+   COLOUR white ground, rack-blue panel field, beam orange accent, green and red only for right and wrong
+   TYPE Barlow Condensed 700 for labels and titles + Barlow for text
+   LAYOUT laptop: label left, blue rack panel full height right; phone: title, rack strip, question, settings */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f141b);--ink:light-dark(#111a24,#e9eef5);--mut:light-dark(#566273,#9eaabb);--card:light-dark(#fff,#151d27);--soft:light-dark(#eef1f5,#1f2935);--edge:light-dark(#111a24,#4a5869);--blue:light-dark(#173f73,#0f2848);--blue2:light-dark(#2a5a99,#5b8fd6);--post:#4f8be0;--beam:#f07c1b;--ok:light-dark(#11804a,#45d08a);--okbg:light-dark(#e4f5eb,#12301f);--no:light-dark(#c3332a,#ff7468);--nobg:light-dark(#fce9e7,#3a1815);--wood:#c99a5b;--carton:#d9b47c}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);grid-template-rows:auto 1fr;min-height:100%}
+.head{grid-column:1;padding:clamp(20px,3vw,40px) max(4vw,16px) 0}
+.head h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.head p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.main{grid-column:1;padding:20px max(4vw,16px) clamp(24px,3vw,44px)}
+aside{grid-column:2;grid-row:1/3;background:var(--blue);color:#fff;padding:clamp(20px,3vw,40px) max(3vw,16px);display:flex;flex-direction:column;gap:26px}
+aside h3{font-size:22px;margin:0 0 10px;line-height:1.1}
+.label{background:var(--card);border:2px solid var(--edge);border-radius:6px;overflow:hidden;max-width:860px}
+.lt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:10px 18px;background:var(--ink);color:var(--bg);font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.lt b{font-size:22px;margin-right:12px;white-space:nowrap}
+.code{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.code svg{height:26px;width:auto;fill:currentColor}
+.body{padding:clamp(18px,2.6vw,32px)}
+.q{font-size:clamp(24px,2.6vw,31px);line-height:1.15;font-weight:600;margin:0 0 22px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:12px 16px;border:2px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:6px;background:var(--card);cursor:pointer;line-height:1.4;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt .k{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:4px;background:var(--soft);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px}
+.opt>span:last-child{padding-top:3px}
+.opt.sel{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 12%,var(--card))}
+.opt.sel .k{background:var(--blue2);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .k{background:var(--ok);color:var(--bg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt.no .k{background:var(--no);color:var(--bg)}
+.fb{margin-top:18px;padding:14px 16px;border-left:5px solid var(--ok);background:var(--okbg);border-radius:4px}
+.fb.bad{border-color:var(--no);background:var(--nobg)}
+.fb strong{display:block;font-size:17px;margin-bottom:2px}
+.nav{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-top:22px}
+.btn{min-height:44px;padding:8px 20px;border-radius:6px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+.btn.go{background:var(--beam);border-color:var(--beam);color:#1d0e00}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mut);font-size:14px}
+.confirm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--soft);border-radius:6px}
+.confirm span{flex:1 1 220px}
+.rackwrap{background:#0b1f3a;padding:14px 12px 0;border-radius:4px}
+.rack{display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));border-left:9px solid var(--post);border-right:9px solid var(--post)}
+.slot{height:54px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:8px 4px 0;border:0;border-bottom:7px solid var(--beam);background:none;cursor:pointer;color:#fff}
+.slot i{font-style:normal;width:80%;flex:1;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px dashed rgba(255,255,255,.35);border-bottom:0;border-radius:2px 2px 0 0;color:rgba(255,255,255,.7)}
+.slot b{width:94%;height:6px;background:transparent}
+.slot.fill i,.slot.ok i,.slot.no i{border:0;color:#10202f}
+.slot.fill i{background:var(--carton)}
+.slot.ok i{background:#5ad08f}
+.slot.no i{background:#ff8a7a}
+.slot.fill b,.slot.ok b,.slot.no b{background:repeating-linear-gradient(90deg,var(--wood) 0 22%,transparent 22% 39%)}
+.slot.cur i{outline:3px solid #fff;outline-offset:1px}
+.floor{height:12px;background:#07162a;margin:0 -12px;border-top:3px solid #2c4a72}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tally div{font-size:14px;color:#c9d6ea}
+.tally strong{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;color:#fff;white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:transparent;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 12px;border:2px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;cursor:pointer;line-height:1.25}
+.chip small{font-size:13px;color:#c9d6ea}
+.chip[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.chip[aria-pressed=true] small{color:#4a5d78}
+.rowc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+select{min-height:44px;font-size:16px;padding:6px 10px;border-radius:6px;border:2px solid rgba(255,255,255,.5);background:var(--blue);color:#fff}
+aside .btn{border-color:#fff}
+.small{font-size:14px;color:#c9d6ea;margin:8px 0 0}
+.link{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.res{padding:clamp(18px,2.6vw,32px)}
+.score{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px}
+.big{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(64px,9vw,96px);line-height:.9}
+.big small{font-size:22px;color:var(--mut);font-weight:600}
+.verdict{font-size:20px;font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:4px;font-size:15px;color:#fff;background:var(--ok);margin-left:6px}
+.tag.bad{background:var(--no)}
+.bars{display:grid;gap:8px;margin:24px 0}
+.br{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.br em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--soft);border-radius:2px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok)}
+.wl{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.wl li{padding:12px 14px;border-left:4px solid var(--no);background:var(--soft);border-radius:4px;display:grid;gap:3px}
+.wl .r{color:var(--ok);font-weight:600}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+.head,.main{grid-column:1}
+aside{display:contents}
+.head{order:1;padding-bottom:16px}
+.rackbox{order:2;background:var(--blue);color:#fff;padding:16px}
+.main{order:3;padding-top:20px}
+.setup{order:4;background:var(--blue);color:#fff;padding:24px 16px 32px}
+.rack{grid-template-columns:repeat(10,minmax(0,1fr));border-width:6px}
+.slot{height:42px;padding:6px 2px 0;border-bottom-width:5px}
+.slot i{font-size:13px}
+.tally strong{font-size:26px}
+.br{grid-template-columns:minmax(0,1fr) 4em}
+.br .bar{grid-column:1/3;grid-row:2}
+}
+@media(max-width:420px){.code svg{display:none}.opt{padding:10px 12px;font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.slot i{transition:background .25s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1>Prüfungstrainer Fachkraft für Lagerlogistik</h1>
+    <p>Multiple-Choice-Fragen nach Art der IHK-Abschlussprüfung, <span id="cnt">110</span> Fragen aus 8 Prüfungsgebieten. Übungsfragen im Prüfungsstil, keine Originalaufgaben.</p>
+  </header>
+  <main class="main"><article class="label" id="card" aria-live="polite"></article></main>
+  <aside>
+    <section class="rackbox">
+      <h3 id="rtitle">Aktuelle Runde</h3>
+      <div class="rackwrap"><div class="rack" id="rack"></div><div class="floor"></div></div>
+      <div class="tally" id="tally"></div>
+    </section>
+    <section class="setup" id="setup"></section>
+  </aside>
+</div>
+<script>
+{
+const T={we:"Wareneingang",la:"Lagerung & Bestand",ko:"Kommissionierung",vv:"Verpackung & Versand",ls:"Ladungssicherung & Transport",as:"Arbeitsschutz & Gefahrgut",kz:"Kennzahlen & Rechnen",ws:"Wirtschafts- und Sozialkunde"};
+/* [Gebiet, Frage, [richtige Antwort, falsch, falsch, falsch], Erklärung] – Reihenfolge nur anhängen, Index = Fragen-ID */
+const Q=[
+["we","Wann müssen äußerlich erkennbare Transportschäden reklamiert werden?",["Sofort bei der Annahme in Anwesenheit des Fahrers, mit Vermerk auf Frachtbrief bzw. Lieferschein","Innerhalb von 7 Tagen schriftlich beim Frachtführer","Innerhalb von 14 Tagen beim Lieferanten","Erst nach dem Auspacken im Lager"],"Offensichtliche Schäden werden bei der Übergabe festgestellt und vom Fahrer quittiert. Ohne Vermerk gilt die Sendung als in gutem Zustand abgeliefert."],
+["we","Innerhalb welcher Frist müssen äußerlich nicht erkennbare Schäden dem Frachtführer angezeigt werden (§ 438 HGB)?",["7 Tage nach Ablieferung","3 Tage nach Ablieferung","14 Tage nach Ablieferung","21 Tage nach Ablieferung"],"Verdeckte Schäden: 7 Tage. Die 21-Tage-Frist gilt für Ansprüche wegen Überschreitung der Lieferfrist."],
+["we","Bei einem zweiseitigen Handelskauf entdeckt das Lager zwei Wochen nach Eingang einen versteckten Mangel. Was gilt nach § 377 HGB?",["Der Mangel muss unverzüglich nach der Entdeckung gerügt werden","Der Mangel kann innerhalb von zwei Jahren ohne Eile gerügt werden","Eine Rüge ist nur bei offenen Mängeln möglich","Der Mangel muss dem Frachtführer gemeldet werden"],"Unter Kaufleuten gilt die unverzügliche Untersuchungs- und Rügepflicht. Wer zu spät rügt, verliert seine Gewährleistungsrechte."],
+["we","Was wird bei der Warenannahme im Beisein des Fahrers geprüft?",["Anschrift, Anzahl der Packstücke und äußere Beschaffenheit","Qualität des Inhalts jedes einzelnen Kartons","Preise und Zahlungsbedingungen auf der Rechnung","Mindesthaltbarkeit jedes einzelnen Artikels"],"Die Erstprüfung ist eine äußere Prüfung. Die inhaltliche Prüfung (Menge, Art, Qualität) erfolgt danach im Wareneingang."],
+["we","Welches Dokument begleitet die Lieferung und nennt Art und Menge der gelieferten Artikel?",["Lieferschein","Rechnung","Angebot","Auftragsbestätigung"],"Der Lieferschein wird mit der Bestellung abgeglichen. Die Rechnung kann getrennt kommen und wird in der Buchhaltung geprüft."],
+["we","Was bedeutet die Annahme einer Sendung „unter Vorbehalt“?",["Die Ware wird angenommen, Ansprüche wegen möglicher Schäden bleiben gewahrt","Die Ware wird zurückgeschickt, wenn der Fahrer zustimmt","Die Ware gilt erst nach Bezahlung als angenommen","Der Fahrer haftet für alle späteren Fehlmengen"],"Der Vorbehalt wird auf dem Frachtpapier vermerkt, z. B. bei beschädigter Umverpackung, deren Inhalt noch nicht geprüft werden kann."],
+["we","In welchem Fall darf die Annahme einer Sendung verweigert werden?",["Die Sendung ist an ein anderes Unternehmen adressiert","Die Paletten sind mit Stretchfolie umwickelt","Der Lkw hat ein ausländisches Kennzeichen","Der Lieferschein ist zweiseitig"],"Annahmeverweigerung ist z. B. bei falscher Anschrift, nicht bestellter Ware oder schwer beschädigten Sendungen berechtigt."],
+["we","Wie viele Stellen hat die Nummer der Versandeinheit (NVE / SSCC)?",["18","13","8","24"],"Die NVE (Serial Shipping Container Code) ist 18-stellig und kennzeichnet jede Versandeinheit weltweit eindeutig."],
+["we","Was ist die letzte Ziffer einer GTIN-13 (früher EAN-13)?",["Prüfziffer","Länderkennzeichen","Artikelnummer des Herstellers","Chargennummer"],"Mit der Prüfziffer erkennt der Scanner Lesefehler."],
+["we","Welcher Vorteil spricht für RFID gegenüber dem Barcode?",["Daten können ohne Sichtkontakt und von vielen Etiketten gleichzeitig gelesen werden","RFID-Etiketten sind immer billiger als Barcodes","RFID funktioniert nur ohne Strom und daher sicherer","RFID braucht keine EDV"],"RFID-Transponder werden per Funk gelesen, auch im Pulk, z. B. eine ganze Palette beim Durchfahren eines Tors."],
+["we","Wozu dient eine Avisierung (Avis)?",["Ankündigung von Liefertermin und Menge, damit Rampe und Personal geplant werden können","Bestätigung des Zahlungseingangs","Meldung eines Transportschadens an die Versicherung","Rücksendung leerer Paletten"],"Mit Avis und Zeitfenstermanagement werden Wartezeiten an der Rampe vermieden."],
+["we","Was bedeutet Palettentausch „Zug um Zug“?",["Der Fahrer erhält bei Anlieferung sofort die gleiche Anzahl gleichwertiger Leerpaletten","Die Paletten werden am Monatsende abgerechnet","Die Paletten bleiben Eigentum des Empfängers","Der Fahrer tauscht beschädigte gegen neue Paletten beim Hersteller"],"Beim Zug-um-Zug-Tausch werden volle gegen leere Tauschpaletten getauscht. Alternativ gibt es Palettenscheine oder Palettenkonten."],
+["we","Was versteht man unter Cross-Docking?",["Ware wird ohne Einlagerung direkt vom Wareneingang zum Warenausgang umgeschlagen","Ware wird zweimal am Tag gezählt","Paletten werden über Kreuz gestapelt","Ware wird an zwei Rampen gleichzeitig angenommen"],"Cross-Docking verkürzt Durchlaufzeiten und spart Lagerfläche, setzt aber exakt abgestimmte Anlieferungen voraus."],
+["we","Wozu dient der Wareneingangsschein bzw. die Wareneingangsbuchung?",["Er dokumentiert die angenommene Ware und ist Grundlage für Bestandsbuchung und Rechnungsprüfung","Er ersetzt die Rechnung des Lieferanten","Er ist die Ausfuhrerklärung für den Zoll","Er dient nur der Arbeitszeiterfassung"],"Erst nach der Buchung steht die Ware im Bestand zur Verfügung und kann mit der Rechnung abgeglichen werden."],
+["la","Was ist ein Vorteil der chaotischen Lagerung (Freiplatzsystem)?",["Bessere Ausnutzung der Lagerkapazität","Lagerplätze sind auch ohne EDV leicht zu finden","Jeder Artikel hat immer denselben Platz","Es ist keine Inventur nötig"],"Jeder freie Platz kann belegt werden. Voraussetzung ist eine zuverlässige Lagerverwaltung per EDV."],
+["la","Welches Merkmal gehört zum Festplatzsystem?",["Jeder Artikel hat einen festen Platz, der auch bei Nullbestand freigehalten wird","Die Ware wird auf den nächsten freien Platz gelegt","Es funktioniert nur mit einem Lagerverwaltungssystem","Der Platz wird täglich neu vergeben"],"Vorteil: einfache Orientierung. Nachteil: schlechtere Flächennutzung, weil Plätze leer bleiben."],
+["la","Welches Regal sorgt automatisch für First-in-First-out?",["Durchlaufregal","Einschubregal (Push-back)","Kragarmregal","Blocklager"],"Im Durchlaufregal wird von hinten beschickt und vorne entnommen, die Ware rollt nach. Das Einschubregal arbeitet nach LIFO."],
+["la","Wofür eignet sich ein Kragarmregal besonders?",["Langgut wie Rohre, Profile und Bretter","Kleinteile in Schütten","Kühlware","Flüssigkeiten in Fässern auf Paletten"],"Die frei auskragenden Arme haben keine störenden Stützen vorne, deshalb passt langes Gut hinein."],
+["la","Welcher Nachteil hat die Blocklagerung?",["Einzelne Paletten sind schlecht zugänglich, FIFO ist kaum möglich","Sie braucht teure Regale","Sie nutzt die Fläche schlecht aus","Sie ist nur für Kleinteile geeignet"],"Ware wird ohne Regal gestapelt, gut für große Mengen gleicher Artikel mit stapelfähiger Verpackung."],
+["la","Was bedeutet FEFO?",["Die Ware mit dem frühesten Verfallsdatum wird zuerst ausgelagert","Die zuerst eingelagerte Ware wird zuletzt ausgelagert","Die teuerste Ware wird zuerst ausgelagert","Die schwerste Ware wird zuerst ausgelagert"],"First Expired First Out, wichtig bei Lebensmitteln, Medikamenten und Chemikalien."],
+["la","Was kennzeichnet A-Güter in der ABC-Analyse?",["Geringer Mengenanteil, hoher Wertanteil","Hoher Mengenanteil, geringer Wertanteil","Gleichmäßiger Verbrauch","Hohe Verbrauchsschwankung"],"Typisch: rund 15–20 % der Menge machen rund 75–80 % des Werts aus. A-Güter werden besonders genau disponiert."],
+["la","Wonach teilt die XYZ-Analyse Artikel ein?",["Nach Verbrauchsschwankung bzw. Vorhersagegenauigkeit","Nach dem Wertanteil","Nach Gewicht und Volumen","Nach der Lagerdauer"],"X: gleichmäßiger Verbrauch, gut planbar. Z: stark schwankend, schwer vorhersagbar."],
+["la","Welches Gerät bedient in automatischen Hochregallagern die Lagerfächer?",["Regalbediengerät","Gabelhubwagen","Schlepper","Hubarbeitsbühne"],"Regalbediengeräte fahren schienengeführt in der Gasse und lagern automatisch ein und aus."],
+["la","Ein Lagerplatz ist mit 04-17-03 bezeichnet (Gang – Fach – Ebene). Was gibt die 03 an?",["Die Ebene","Den Gang","Das Fach","Die Lagerhalle"],"Die Reihenfolge der Platzkennzeichnung ist im Lager festgelegt, hier Gang 04, Fach 17, Ebene 03."],
+["la","Welche Lagerfunktion liegt vor, wenn Käse im Lager reift?",["Veredelungsfunktion","Spekulationsfunktion","Sicherungsfunktion","Umformungsfunktion"],"Bei der Veredelung verändert sich die Ware während der Lagerung, z. B. Käse, Wein oder Holz."],
+["la","Welche Lagerfunktion liegt vor, wenn Ware günstig eingekauft und in Erwartung steigender Preise gelagert wird?",["Spekulationsfunktion","Veredelungsfunktion","Sortimentsfunktion","Überbrückungsfunktion"],"Spekulation: Ausnutzen erwarteter Preisänderungen."],
+["la","Wer lagert nach § 467 HGB gewerbsmäßig Güter für andere ein?",["Lagerhalter","Frachtführer","Spediteur","Handelsvertreter"],"Der Lagerhalter schließt einen Lagervertrag und haftet für Verlust oder Beschädigung während der Lagerung."],
+["la","Was gilt für die Stichtagsinventur?",["Die körperliche Bestandsaufnahme erfolgt zeitnah, innerhalb von 10 Tagen vor oder nach dem Stichtag","Sie wird über das ganze Jahr verteilt","Sie erfolgt bis zu 3 Monate vor dem Stichtag","Es wird nur eine Stichprobe gezählt"],"Bei der verlegten Inventur ist die Aufnahme 3 Monate vor bis 2 Monate nach dem Stichtag möglich."],
+["la","Was ist Voraussetzung für die permanente Inventur?",["Eine ordnungsgemäße Lagerbuchführung mit allen Zu- und Abgängen","Ein vollautomatisches Lager","Die Schließung des Lagers für eine Woche","Ein Lager mit Festplatzsystem"],"Die Bestände werden über das Jahr verteilt gezählt; der Bestand zum Stichtag ergibt sich aus der Buchführung."],
+["la","Der Buchbestand ist höher als der Istbestand. Was ist eine mögliche Ursache?",["Ware wurde entnommen, aber nicht ausgebucht","Ein Wareneingang wurde nicht gebucht","Eine Retoure wurde nicht eingebucht","Ware wurde doppelt gezählt"],"Fehlende Abbuchungen, Schwund oder Diebstahl senken den Istbestand. Ein nicht gebuchter Eingang würde den Istbestand höher machen."],
+["la","Was bedeutet das Mindesthaltbarkeitsdatum (MHD)?",["Bis zu diesem Datum behält das Lebensmittel bei richtiger Lagerung seine Eigenschaften","Nach diesem Datum darf die Ware nicht mehr verkauft werden und muss vernichtet werden","Es ist das Herstellungsdatum","Es gilt nur für Tiefkühlware"],"Nach Ablauf des MHD ist Ware nicht automatisch verdorben. Strenger ist das Verbrauchsdatum („zu verbrauchen bis“)."],
+["la","Welches Lager arbeitet nach dem Prinzip Ware-zum-Mann und eignet sich für Kleinteile auf wenig Grundfläche?",["Paternosterregal (Umlaufregal)","Kragarmregal","Blocklager","Palettenregal mit Breitgang"],"Die Fachböden laufen um und bringen das gewünschte Fach zur Bedienöffnung."],
+["ko","Was versteht man unter Kommissionieren?",["Zusammenstellen von Teilmengen aus einem Sortiment aufgrund von Aufträgen","Einlagern von Ware nach Wareneingang","Zählen des Bestands am Jahresende","Verladen von Paletten in den Lkw"],"Aus vielen Artikeln werden die Positionen eines Kundenauftrags oder Bedarfs zusammengestellt."],
+["ko","Was kennzeichnet das Prinzip Mann-zur-Ware?",["Der Kommissionierer geht oder fährt zum Lagerplatz, die Ware bleibt stehen","Die Ware kommt automatisch zum Kommissionierplatz","Die Ware wird ohne Personal kommissioniert","Der Kunde holt die Ware selbst"],"Statische Bereitstellung. Bei Ware-zum-Mann (dynamisch) bringt Fördertechnik die Ware zum Arbeitsplatz."],
+["ko","Was ist zweistufige Kommissionierung?",["Erst Sammelentnahme für mehrere Aufträge, danach Verteilung auf die einzelnen Aufträge","Jeder Auftrag wird zweimal kontrolliert","Zwei Personen kommissionieren denselben Auftrag","Die Ware wird in zwei Schichten gepickt"],"Auch serienorientiert oder Batch-Kommissionierung. Spart Wege bei vielen kleinen Aufträgen."],
+["ko","Wie funktioniert Pick-by-Light?",["Lichtanzeigen am Lagerfach zeigen Entnahmeplatz und Menge an","Der Kommissionierer erhält Anweisungen über ein Headset","Ein Laser scannt alle Artikel automatisch","Eine Lichtschranke zählt die Kunden"],"Gepickt wird mit Quittiertaste am Fach. Pick-by-Voice nutzt dagegen Sprachanweisungen."],
+["ko","Welchen Vorteil hat Pick-by-Voice?",["Der Kommissionierer hat Hände und Augen frei","Es ist keine EDV nötig","Es gibt keine Kommissionierfehler mehr","Es funktioniert ohne Lagerplatzbezeichnung"],"Anweisungen kommen per Headset, Bestätigung per Sprache, z. B. mit einer Prüfziffer am Lagerplatz."],
+["ko","Statt Artikel 4711 wurde Artikel 4717 gepickt. Welcher Kommissionierfehler liegt vor?",["Typfehler","Mengenfehler","Auslassungsfehler","Zustandsfehler"],"Typfehler: falscher Artikel. Mengenfehler: falsche Menge. Auslassungsfehler: Position vergessen. Zustandsfehler: beschädigte Ware."],
+["ko","Eine Auftragsposition wurde vergessen. Welcher Fehler liegt vor?",["Auslassungsfehler","Typfehler","Mengenfehler","Zustandsfehler"],"Die Position fehlt ganz in der Sendung."],
+["ko","Wie sollte eine Kommissionierliste sortiert sein?",["In der Reihenfolge der Lagerplätze, damit der Weg kurz ist","Alphabetisch nach Artikelbezeichnung","Nach dem Preis der Artikel","Nach dem Eingangsdatum der Artikel"],"Wegoptimierte Listen sparen Wegzeit, den größten Anteil der Kommissionierzeit."],
+["ko","Zu welchem Zeitanteil der Kommissionierzeit gehören Suchen, Lesen und Kontrollieren?",["Totzeit","Wegzeit","Greifzeit","Basiszeit"],"Kommissionierzeit = Basiszeit + Wegzeit + Greifzeit + Totzeit."],
+["ko","Wann wird ein Kommissionierplatz nachgefüllt?",["Wenn der Bestand am Greifplatz den festgelegten Nachschubpunkt erreicht","Erst wenn der Platz vollständig leer ist","Nur einmal pro Monat","Nur bei der Inventur"],"Rechtzeitiger Nachschub verhindert Fehlgriffe und Wartezeiten beim Kommissionieren."],
+["ko","Was kennzeichnet die auftragsorientierte, serielle Kommissionierung?",["Ein Kommissionierer bearbeitet einen Auftrag vollständig nacheinander","Mehrere Kommissionierer bearbeiten Zonen eines Auftrags gleichzeitig","Mehrere Aufträge werden gesammelt gepickt","Die Ware kommt ohne Auftrag zum Versand"],"Einfach zu organisieren, aber lange Wege bei großen Lagern."],
+["vv","Was ist ein Packhilfsmittel?",["Klebeband","Wellpappkarton","Wellpappe als Material","Euro-Palette"],"Packstoff = Material (Wellpappe), Packmittel = umschließt die Ware (Karton), Packhilfsmittel = ergänzt (Klebeband, Füllmaterial, Umreifung)."],
+["vv","Welche Maße hat eine Euro-Palette?",["1200 × 800 × 144 mm","1200 × 1000 × 144 mm","1000 × 800 × 150 mm","1240 × 835 × 970 mm"],"1200 × 1000 mm ist die Industriepalette, 1240 × 835 × 970 mm die Gitterbox."],
+["vv","Wie hoch ist die zulässige Tragfähigkeit einer Euro-Palette bei gleichmäßig verteilter Last?",["1.500 kg","750 kg","1.000 kg","2.500 kg"],"Das Eigengewicht beträgt etwa 25 kg."],
+["vv","Welches Ladehilfsmittel ist stapelbar und eignet sich für lose, unregelmäßige Teile?",["Gitterbox","Flachpalette","Kragarm","Stretchhaube"],"Die Gitterbox hat feste Wände und kann beladen gestapelt werden."],
+["vv","Der Aufdruck von Inhalt, Gewicht und Handhabungshinweisen auf dem Karton erfüllt welche Verpackungsfunktion?",["Informationsfunktion","Schutzfunktion","Verkaufsfunktion","Lagerfunktion"],"Weitere Funktionen: Schutz-, Lager-, Transport-, Lade- und Verkaufsfunktion."],
+["vv","Was bedeutet das Handhabungszeichen mit dem Regenschirm?",["Vor Nässe schützen","Vor Hitze schützen","Nicht stapeln","Hier öffnen"],"Handhabungszeichen sind in DIN EN ISO 780 genormt."],
+["vv","Was bedeutet das Handhabungszeichen mit dem Weinglas?",["Zerbrechlich, mit Vorsicht behandeln","Lebensmittel","Flüssigkeit, aufrecht lagern","Vor Kälte schützen"],"Das Glas warnt vor zerbrechlichem Inhalt."],
+["vv","Was bedeutet das Handhabungszeichen mit zwei Pfeilen nach oben?",["Oben, aufrecht transportieren und lagern","Hier anheben","Maximal zwei Lagen stapeln","Schwerpunkt"],"Die Pfeile zeigen die richtige Ausrichtung des Packstücks."],
+["vv","Was bedeutet das Handhabungszeichen mit der Kette?",["Hier anschlagen","Nicht mit Ketten sichern","Diebstahlgefährdet","Schwerlast über 1 t"],"Es zeigt die Stellen, an denen Anschlagmittel angebracht werden."],
+["vv","Wer muss sich nach dem Verpackungsgesetz im Verpackungsregister LUCID registrieren?",["Hersteller, die mit Ware befüllte Verpackungen erstmals an private Endverbraucher in Verkehr bringen","Jeder Paketdienst","Nur Hersteller von Verpackungsmaterial","Nur Unternehmen mit mehr als 250 Beschäftigten"],"Registrierung bei der Zentralen Stelle Verpackungsregister; zusätzlich Beteiligung an einem dualen System."],
+["vv","Wer übernimmt nach § 453 HGB die Besorgung, also Organisation, der Versendung?",["Spediteur","Frachtführer","Lagerhalter","Absender"],"Der Frachtführer (§ 407 HGB) führt die Beförderung selbst durch."],
+["vv","Wofür wird der CMR-Frachtbrief verwendet?",["Grenzüberschreitender Güterverkehr auf der Straße","Seefracht","Luftfracht","Bahntransport innerhalb Deutschlands"],"Seefracht: Konnossement (Bill of Lading), Luftfracht: Air Waybill, Bahn international: CIM-Frachtbrief."],
+["vv","Wie hoch ist die Regelhaftung des Frachtführers nach HGB für Verlust oder Beschädigung?",["8,33 Sonderziehungsrechte je kg Rohgewicht","2 Euro je kg Rohgewicht","Unbegrenzt in Höhe des Warenwerts","5 % des Frachtlohns"],"Das Sonderziehungsrecht (SZR) ist eine Rechnungseinheit des Internationalen Währungsfonds."],
+["vv","Was bedeutet der Incoterm EXW (Ex Works)?",["Der Verkäufer stellt die Ware auf seinem Gelände bereit, der Käufer trägt alle weiteren Kosten und Risiken","Der Verkäufer trägt alle Kosten und Risiken bis zum Bestimmungsort inklusive Einfuhrabgaben","Der Verkäufer bezahlt nur die Seefracht","Der Verkäufer verlädt die Ware auf das Schiff"],"EXW ist die Klausel mit den geringsten Pflichten für den Verkäufer, DDP die mit den meisten."],
+["vv","Was ist Sammelgut?",["Stückgutsendungen mehrerer Versender, die ein Spediteur zu einer Ladung zusammenfasst","Eine komplette Lkw-Ladung eines Versenders","Leergut, das zurückgeschickt wird","Ware, die nur im Lager gesammelt wird"],"Sammelgutverkehr senkt die Kosten für kleine Sendungen."],
+["vv","Wofür steht KEP?",["Kurier-, Express- und Paketdienste","Kommissionier-, Einlager- und Packprozess","Kosten-, Ertrags- und Preisplanung","Kontroll- und Entladeprotokoll"],"KEP-Dienste befördern meist kleine, standardisierte Sendungen."],
+["vv","Wozu dient Stretchfolie an einer Palette?",["Sie stabilisiert die Ladeeinheit und schützt vor Verschmutzung","Sie ersetzt die Ladungssicherung im Lkw","Sie macht die Palette wasserdicht für Seetransport","Sie dient als Diebstahlschutz-Etikett"],"Die Folie sichert die Ladeeinheit in sich. Im Fahrzeug muss die Ladung zusätzlich gesichert werden."],
+["ls","Wer ist für die Ladungssicherung verantwortlich?",["Verlader und Fahrzeugführer, außerdem der Fahrzeughalter","Nur der Fahrer","Nur der Empfänger","Nur der Hersteller der Ware"],"Der Verlader muss beförderungssicher laden, der Fahrer betriebssicher fahren, der Halter ein geeignetes Fahrzeug stellen."],
+["ls","Welche Sicherungskraft muss die Ladung nach vorn mindestens aufnehmen können (DIN EN 12195-1)?",["0,8 × Gewichtskraft der Ladung","0,5 × Gewichtskraft der Ladung","0,2 × Gewichtskraft der Ladung","2 × Gewichtskraft der Ladung"],"Zur Seite und nach hinten jeweils 0,5 × Gewichtskraft."],
+["ls","Was ist formschlüssige Ladungssicherung?",["Die Ladung liegt lückenlos an Stirnwand und Bordwänden an, Hohlräume sind ausgefüllt","Die Ladung wird mit Gurten auf die Ladefläche gedrückt","Die Ladung wird nur mit Folie umwickelt","Die Ladung wird mittig mit großem Abstand verladen"],"Formschluss nutzt die Fahrzeugaufbauten. Kraftschluss arbeitet über Reibung, z. B. beim Niederzurren."],
+["ls","Wie wirkt das Niederzurren?",["Die Gurte pressen die Ladung auf die Ladefläche und erhöhen so die Reibungskraft","Die Gurte halten die Ladung direkt wie ein Seil fest","Die Ladung wird an der Stirnwand befestigt","Die Ladung wird angehoben"],"Für das Niederzurren ist die Vorspannkraft (STF) des Gurts entscheidend."],
+["ls","Welche Angabe auf dem Zurrgurt-Etikett ist für das Niederzurren entscheidend?",["STF (Vorspannkraft)","LC (Zurrkraft im geraden Zug)","Länge des Gurts","Herstellungsjahr"],"LC (Lashing Capacity) ist beim Direktzurren wichtig, STF (Standard Tension Force) beim Niederzurren."],
+["ls","Wozu dienen Antirutschmatten?",["Sie erhöhen den Reibbeiwert zwischen Ladung und Ladefläche","Sie schützen den Boden vor Kratzern","Sie ersetzen alle Zurrgurte","Sie dämpfen Lärm beim Beladen"],"Höhere Reibung bedeutet: weniger Zurrmittel für dieselbe Sicherung."],
+["ls","Wann darf ein Zurrgurt nicht mehr verwendet werden?",["Wenn das Etikett fehlt oder unleserlich ist","Wenn er verschmutzt ist","Wenn er älter als ein Jahr ist","Wenn er schon zweimal benutzt wurde"],"Ablegereif auch bei Einschnitten, Schäden an Nähten oder verformten Spannelementen."],
+["ls","Wie viele Euro-Paletten passen einlagig auf einen Standard-Sattelauflieger mit 13,6 m Ladelänge?",["33","26","34","40"],"Drei Paletten nebeneinander (3 × 0,8 m = 2,4 m), lange Seite in Fahrtrichtung: 11 Reihen × 1,2 m = 13,2 m, also 11 × 3 = 33 Paletten."],
+["ls","Wie hoch ist das zulässige Gesamtgewicht eines Sattelzugs im normalen Straßenverkehr in Deutschland?",["40 t","44 t","32 t","25 t"],"44 t sind im Vor- und Nachlauf des kombinierten Verkehrs erlaubt."],
+["ls","Wie hoch darf ein Lkw einschließlich Ladung in Deutschland höchstens sein?",["4,00 m","3,50 m","4,50 m","3,80 m"],"Die zulässige Breite beträgt 2,55 m (Kühlfahrzeuge 2,60 m)."],
+["ls","Was zeigt ein Lastverteilungsplan?",["Welche Nutzlast an welcher Stelle der Ladefläche stehen darf, ohne Achslasten zu überschreiten","Die Reihenfolge der Kunden auf der Tour","Die Lagerplätze im Hochregal","Wer die Ladung bezahlen muss"],"Auch bei geringer Gesamtlast können einzelne Achsen überlastet sein, wenn die Ladung ungünstig steht."],
+["ls","Wie viele Lademeter belegt eine Euro-Palette (Ladebreite 2,40 m)?",["0,4 Lademeter","0,8 Lademeter","1,2 Lademeter","0,96 Lademeter"],"Lademeter = Länge × Breite ÷ 2,4 = 1,2 × 0,8 ÷ 2,4 = 0,4."],
+["as","Welche Voraussetzungen muss eine Person erfüllen, um selbstständig Gabelstapler zu fahren?",["Mindestens 18 Jahre, geeignet, ausgebildet und schriftlich vom Unternehmer beauftragt","Nur ein Pkw-Führerschein","Mindestens 16 Jahre und eine Einweisung durch Kollegen","Nur eine bestandene Gesellenprüfung"],"Grundlage ist DGUV Vorschrift 68 mit Ausbildung nach DGUV Grundsatz 308-001."],
+["as","Wie wird eine Last mit dem Gabelstapler transportiert?",["Bodennah und mit zurückgeneigtem Hubmast","Möglichst hoch, damit man darunter durchsieht","Mit nach vorn geneigtem Hubmast","Mit einer Person auf der Last zur Sicherung"],"Tiefe Last hält den Schwerpunkt niedrig und die Standsicherheit hoch."],
+["as","Wie fährt man mit beladenem Stapler auf einem Gefälle?",["Last immer bergseitig, also bergab rückwärts fahren","Bergab vorwärts mit Last voraus","Quer zum Gefälle","Mit angehobener Last für bessere Sicht"],"So kann die Last nicht von der Gabel rutschen und der Stapler nicht nach vorn kippen."],
+["as","Was zeigt das Tragfähigkeitsdiagramm eines Staplers?",["Die zulässige Last abhängig vom Lastschwerpunktabstand und der Hubhöhe","Den Kraftstoffverbrauch je Stunde","Die Wartungsintervalle","Die Höchstgeschwindigkeit"],"Je weiter der Lastschwerpunkt vorne liegt, desto weniger darf gehoben werden."],
+["as","Dürfen Personen auf der Gabel eines Staplers mitgenommen oder angehoben werden?",["Nein, nur mit einer dafür zugelassenen Arbeitsbühne","Ja, wenn sie sich festhalten","Ja, bis 2 m Höhe","Ja, wenn der Fahrer langsam fährt"],"Das Mitfahren oder Heben auf den Gabelzinken ist verboten."],
+["as","Welche Form und Farbe hat ein Rettungszeichen?",["Grünes Rechteck oder Quadrat mit weißem Symbol","Blauer Kreis mit weißem Symbol","Gelbes Dreieck mit schwarzem Symbol","Roter Kreis mit Querbalken"],"Blau rund: Gebot. Gelb dreieckig: Warnung. Rot rund mit Balken: Verbot. Rot eckig: Brandschutz."],
+["as","Welche Bedeutung hat ein runder blauer Kreis mit weißem Symbol?",["Gebotszeichen","Verbotszeichen","Warnzeichen","Rettungszeichen"],"Beispiel: „Fußschutz benutzen“."],
+["as","Für welche Brände gilt die Brandklasse B?",["Brände flüssiger oder flüssig werdender Stoffe","Brände fester, glutbildender Stoffe","Brände von Metallen","Brände von Speiseölen und -fetten"],"A: feste Stoffe, B: Flüssigkeiten, C: Gase, D: Metalle, F: Speiseöle und -fette."],
+["as","Wie oft müssen Lagerregale mindestens von einer befähigten Person geprüft werden?",["Mindestens einmal jährlich","Alle fünf Jahre","Nur bei der Errichtung","Nur nach einem Unfall"],"Nach DIN EN 15635; dazu kommen regelmäßige Sichtkontrollen durch das Lagerpersonal."],
+["as","Was steht auf der Belastungstafel eines Palettenregals?",["Die zulässige Fach- und Feldlast","Der Name des Regalprüfers","Die Lagerplatznummern","Die Inventurergebnisse"],"Fachlast: je Traversenpaar. Feldlast: je Regalfeld zwischen zwei Rahmen."],
+["as","Welches Regelwerk gilt für die Beförderung gefährlicher Güter auf der Straße?",["ADR","RID","IMDG-Code","IATA-DGR"],"RID: Schiene, IMDG-Code: See, IATA-DGR / ICAO-TI: Luft."],
+["as","Was steht auf der orangefarbenen Warntafel eines Gefahrguttransports oben und unten?",["Oben die Nummer zur Kennzeichnung der Gefahr, unten die UN-Nummer","Oben die UN-Nummer, unten die Gefahrgutklasse","Oben das Kennzeichen, unten das Gewicht","Oben die Klasse, unten die Telefonnummer"],"Beispiel: 33 / 1203 = leicht entzündbarer flüssiger Stoff, Benzin."],
+["as","Was ist die UN-Nummer?",["Eine vierstellige Nummer zur Kennzeichnung eines Stoffs oder Gegenstands","Die Nummer des Gefahrgutbeauftragten","Die Zulassungsnummer des Lkw","Die Postleitzahl des Absenders"],"Sie wird von den Vereinten Nationen vergeben, z. B. UN 1203 für Benzin."],
+["as","Was umfasst die Gefahrgutklasse 3?",["Entzündbare flüssige Stoffe","Ätzende Stoffe","Gase","Radioaktive Stoffe"],"Klasse 2: Gase, 6.1: giftige Stoffe, 7: radioaktive Stoffe, 8: ätzende Stoffe, 9: verschiedene gefährliche Stoffe."],
+["as","Welche Form haben GHS-Gefahrenpiktogramme?",["Auf der Spitze stehendes Quadrat mit rotem Rand und schwarzem Symbol auf Weiß","Orangefarbenes Quadrat mit schwarzem Symbol","Blauer Kreis mit weißem Symbol","Grünes Rechteck mit Pfeil"],"Die früheren orangefarbenen Gefahrensymbole wurden durch die GHS-Piktogramme ersetzt."],
+["as","Was enthält das Sicherheitsdatenblatt eines Gefahrstoffs?",["Gefahren, Schutzmaßnahmen, Erste Hilfe, Lagerung und Entsorgung","Nur den Preis und die Lieferzeit","Nur die Zusammensetzung des Verpackungsmaterials","Die Arbeitszeiten im Lager"],"Der Lieferant muss es bereitstellen; es ist Grundlage für die Betriebsanweisung."],
+["as","Wer trägt die Kosten für die persönliche Schutzausrüstung?",["Der Arbeitgeber","Der Beschäftigte","Die Berufsgenossenschaft","Arbeitgeber und Beschäftigter je zur Hälfte"],"Kosten für Arbeitsschutzmaßnahmen dürfen nach dem Arbeitsschutzgesetz nicht den Beschäftigten auferlegt werden."],
+["as","Ab welcher Dauer der Arbeitsunfähigkeit muss ein Arbeitsunfall der Berufsgenossenschaft gemeldet werden?",["Mehr als drei Tage","Ab dem ersten Tag","Mehr als zwei Wochen","Nur bei Krankenhausaufenthalt"],"Meldepflichtig sind Unfälle mit mehr als drei Kalendertagen Arbeitsunfähigkeit und tödliche Unfälle."],
+["as","Wie hebt man eine schwere Last rückengerecht?",["Aus den Knien, mit geradem Rücken und der Last nah am Körper","Mit gestreckten Beinen und rundem Rücken","Ruckartig und mit Drehung des Oberkörpers","Mit ausgestreckten Armen weit vom Körper"],"Verdrehen des Rumpfs unter Last vermeiden; schwere Lasten zu zweit oder mit Hilfsmitteln heben."],
+["kz","Anfangsbestand 600 Stück, Endbestand 400 Stück. Wie hoch ist der durchschnittliche Lagerbestand?",["500 Stück","1.000 Stück","200 Stück","450 Stück"],"(Anfangsbestand + Endbestand) ÷ 2 = (600 + 400) ÷ 2 = 500."],
+["kz","Anfangsbestand 1.200 Stück, die Summe der 12 Monatsendbestände beträgt 14.400 Stück. Wie hoch ist der durchschnittliche Lagerbestand?",["1.200 Stück","1.300 Stück","1.108 Stück","15.600 Stück"],"(Anfangsbestand + 12 Monatsendbestände) ÷ 13 = 15.600 ÷ 13 = 1.200."],
+["kz","Jahresverbrauch 4.800 Stück, durchschnittlicher Lagerbestand 400 Stück. Wie hoch ist die Umschlagshäufigkeit?",["12","8","120","0,08"],"Umschlagshäufigkeit = Jahresverbrauch ÷ durchschnittlicher Lagerbestand = 4.800 ÷ 400 = 12."],
+["kz","Die Umschlagshäufigkeit beträgt 12. Wie lang ist die durchschnittliche Lagerdauer (Jahr = 360 Tage)?",["30 Tage","12 Tage","43 Tage","60 Tage"],"Durchschnittliche Lagerdauer = 360 ÷ Umschlagshäufigkeit = 360 ÷ 12 = 30 Tage."],
+["kz","Jahreszinssatz 9 %, durchschnittliche Lagerdauer 40 Tage. Wie hoch ist der Lagerzinssatz?",["1 %","3,6 %","0,9 %","4 %"],"Lagerzinssatz = Jahreszinssatz × Lagerdauer ÷ 360 = 9 × 40 ÷ 360 = 1 %."],
+["kz","Tagesverbrauch 40 Stück, Beschaffungszeit 8 Tage, Mindestbestand 200 Stück. Wie hoch ist der Meldebestand?",["520 Stück","320 Stück","248 Stück","600 Stück"],"Meldebestand = Tagesverbrauch × Beschaffungszeit + Mindestbestand = 40 × 8 + 200 = 520."],
+["kz","Wozu dient der Mindestbestand (Sicherheitsbestand)?",["Er sichert die Lieferbereitschaft bei Lieferverzögerungen oder Mehrverbrauch","Er gibt an, wann die Inventur stattfindet","Er ist die größte Menge, die gelagert werden darf","Er wird jeden Monat verkauft"],"Er soll nur in Ausnahmefällen angegriffen werden („eiserner Bestand“)."],
+["kz","Mindestbestand 300 Stück, optimale Bestellmenge 1.500 Stück. Wie hoch ist der Höchstbestand?",["1.800 Stück","1.500 Stück","1.200 Stück","2.100 Stück"],"Höchstbestand = Mindestbestand + Bestellmenge (Ware trifft ein, wenn der Mindestbestand erreicht ist)."],
+["kz","Von 2.000 Palettenstellplätzen sind 1.700 belegt. Wie hoch ist der Lagernutzungsgrad?",["85 %","70 %","117,6 %","15 %"],"Belegte Plätze ÷ vorhandene Plätze × 100 = 1.700 ÷ 2.000 × 100 = 85 %."],
+["kz","Von 500 Kundenbestellungen konnten 475 sofort ausgeliefert werden. Wie hoch ist der Lieferbereitschaftsgrad?",["95 %","5 %","97,5 %","90 %"],"Sofort erfüllte Bestellungen ÷ alle Bestellungen × 100 = 475 ÷ 500 × 100 = 95 %."],
+["kz","Ein Kommissionierer bearbeitet 360 Positionen in 6 Stunden. Wie hoch ist seine Kommissionierleistung?",["60 Positionen pro Stunde","36 Positionen pro Stunde","2.160 Positionen pro Stunde","54 Positionen pro Stunde"],"360 ÷ 6 = 60 Positionen pro Stunde."],
+["kz","Bei 2.400 kommissionierten Positionen traten 12 Fehler auf. Wie hoch ist die Fehlerquote?",["0,5 %","5 %","2 %","0,05 %"],"12 ÷ 2.400 × 100 = 0,5 %."],
+["kz","Wie viele Kartons mit den Grundmaßen 400 × 300 mm passen bei bester Anordnung in eine Lage auf eine Euro-Palette (1200 × 800 mm), ohne Überstand?",["8","6","4","10"],"Die 300-mm-Seite entlang der 1200 mm: 4 Kartons, die 400-mm-Seite entlang der 800 mm: 2 Kartons, 4 × 2 = 8."],
+["kz","Eine Euro-Palette (25 kg) trägt 40 Kartons zu je 18 kg. Wie hoch ist das Bruttogewicht der Ladeeinheit?",["745 kg","720 kg","700 kg","765 kg"],"40 × 18 kg = 720 kg Ware + 25 kg Palette = 745 kg."],
+["kz","Welches Volumen hat ein Karton mit den Maßen 60 × 40 × 50 cm?",["0,12 m³","1,2 m³","0,012 m³","12 m³"],"0,6 m × 0,4 m × 0,5 m = 0,12 m³."],
+["kz","Die Lagerkosten betragen 45.000 € im Jahr, der durchschnittliche Lagerbestand ist 300.000 € wert. Wie hoch ist der Lagerhaltungskostensatz?",["15 %","6,7 %","1,5 %","45 %"],"Lagerkosten ÷ durchschnittlicher Lagerbestand × 100 = 45.000 ÷ 300.000 × 100 = 15 %."],
+["kz","Was ist die optimale Bestellmenge?",["Die Menge, bei der die Summe aus Bestellkosten und Lagerhaltungskosten am geringsten ist","Die größte Menge, die der Lieferant liefern kann","Die Menge, die genau den Mindestbestand ergibt","Die Menge mit dem höchsten Mengenrabatt"],"Große Bestellmengen senken die Bestellkosten, erhöhen aber die Lagerhaltungskosten, und umgekehrt."],
+["kz","Welche Folge hat eine höhere Umschlagshäufigkeit?",["Kürzere Lagerdauer, weniger gebundenes Kapital, geringere Zinskosten","Längere Lagerdauer und höhere Lagerkosten","Höherer durchschnittlicher Lagerbestand","Mehr Lagerplatzbedarf"],"Die Ware bleibt kürzer im Lager, das Kapital ist schneller wieder verfügbar."],
+["ws","Was versteht man unter dem dualen System der Berufsausbildung?",["Ausbildung an zwei Lernorten: Betrieb und Berufsschule","Ausbildung in zwei Berufen gleichzeitig","Ausbildung mit zwei Ausbildern","Ausbildung mit Zwischen- und Abschlussprüfung"],"Die Berufsschule vermittelt Theorie und Allgemeinbildung, der Betrieb die Praxis."],
+["ws","Welches Gesetz regelt die Berufsausbildung im Betrieb?",["Berufsbildungsgesetz (BBiG)","Betriebsverfassungsgesetz","Handelsgesetzbuch","Bundesurlaubsgesetz"],"Das BBiG regelt u. a. Ausbildungsvertrag, Probezeit, Pflichten, Vergütung und Prüfungen."],
+["ws","Wie lang ist die Probezeit in der Berufsausbildung?",["Mindestens 1 Monat, höchstens 4 Monate","Mindestens 3 Monate, höchstens 6 Monate","Genau 6 Monate","Es gibt keine Probezeit"],"§ 20 BBiG."],
+["ws","Wie kann ein Ausbildungsverhältnis während der Probezeit gekündigt werden?",["Jederzeit ohne Kündigungsfrist, schriftlich","Nur mit vier Wochen Frist","Nur aus wichtigem Grund","Nur mündlich"],"§ 22 BBiG: Kündigung immer schriftlich, in der Probezeit ohne Frist und ohne Angabe von Gründen."],
+["ws","Ein Auszubildender will nach der Probezeit die Ausbildung aufgeben. Welche Kündigungsfrist gilt?",["Vier Wochen","Zwei Wochen","Drei Monate","Er kann nicht kündigen"],"Bei Aufgabe der Berufsausbildung oder Wechsel in einen anderen Beruf: vier Wochen, schriftlich mit Angabe des Grundes."],
+["ws","Wie lange dürfen Jugendliche nach dem Jugendarbeitsschutzgesetz höchstens arbeiten?",["8 Stunden täglich und 40 Stunden wöchentlich","10 Stunden täglich und 48 Stunden wöchentlich","6 Stunden täglich und 30 Stunden wöchentlich","9 Stunden täglich und 45 Stunden wöchentlich"],"Unter bestimmten Bedingungen sind 8,5 Stunden täglich möglich, wenn an anderen Tagen weniger gearbeitet wird."],
+["ws","Ein Auszubildender ist zu Beginn des Kalenderjahres 16 Jahre alt. Wie viele Werktage Mindesturlaub hat er?",["27 Werktage","30 Werktage","25 Werktage","24 Werktage"],"Unter 16: 30, unter 17: 27, unter 18: 25 Werktage. Erwachsene: 24 Werktage nach Bundesurlaubsgesetz."],
+["ws","Ab wie vielen ständig beschäftigten wahlberechtigten Arbeitnehmern kann ein Betriebsrat gewählt werden?",["5, von denen 3 wählbar sind","10","20","50"],"§ 1 Betriebsverfassungsgesetz."],
+["ws","Wer wählt die Jugend- und Auszubildendenvertretung (JAV)?",["Arbeitnehmer unter 18 Jahren und Auszubildende unter 25 Jahren","Alle Arbeitnehmer des Betriebs","Nur der Betriebsrat","Die Berufsschullehrer"],"Eine JAV kann gewählt werden, wenn mindestens 5 solche Beschäftigte im Betrieb sind und es einen Betriebsrat gibt."],
+["ws","Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung?",["Allein der Arbeitgeber","Arbeitgeber und Arbeitnehmer je zur Hälfte","Allein der Arbeitnehmer","Der Staat aus Steuern"],"Träger sind die Berufsgenossenschaften."],
+["ws","Welche Versicherung gehört nicht zur gesetzlichen Sozialversicherung?",["Haftpflichtversicherung","Pflegeversicherung","Arbeitslosenversicherung","Rentenversicherung"],"Die fünf Zweige: Kranken-, Pflege-, Renten-, Arbeitslosen- und Unfallversicherung."],
+["ws","Was bedeutet Friedenspflicht?",["Während der Laufzeit eines Tarifvertrags sind Arbeitskämpfe über die geregelten Inhalte verboten","Im Betrieb darf nicht gestritten werden","Der Betriebsrat darf keine Beschwerden annehmen","Streiks sind generell verboten"],"Erst nach Ablauf oder Kündigung des Tarifvertrags dürfen die Tarifparteien streiken bzw. aussperren."],
+["ws","Wie hoch ist das gesetzliche Mindeststammkapital einer GmbH?",["25.000 €","50.000 €","1 €","12.500 €"],"Die AG braucht 50.000 € Grundkapital. Die Unternehmergesellschaft (haftungsbeschränkt) ist ab 1 € möglich."],
+["ws","Welche gesetzliche Grundkündigungsfrist gilt für Arbeitnehmer (§ 622 BGB)?",["Vier Wochen zum 15. oder zum Ende eines Kalendermonats","Zwei Wochen zum Monatsende","Drei Monate zum Quartalsende","Eine Woche zum Freitag"],"Für den Arbeitgeber verlängert sich die Frist mit der Dauer der Betriebszugehörigkeit."],
+["ws","Wie kommt ein Kaufvertrag zustande?",["Durch zwei übereinstimmende Willenserklärungen: Antrag und Annahme","Nur durch einen schriftlichen Vertrag beim Notar","Durch die Lieferung der Ware","Durch die Bezahlung der Rechnung"],"Ein Kaufvertrag kann auch mündlich oder durch schlüssiges Handeln geschlossen werden."],
+["ws","Welche Stelle ist für die Abschlussprüfung der Fachkraft für Lagerlogistik in Industrie und Handel zuständig?",["Die Industrie- und Handelskammer (IHK)","Die Berufsschule","Die Agentur für Arbeit","Die Berufsgenossenschaft"],"Die IHK richtet Prüfungsausschüsse ein, die die Prüfung abnehmen."],
+["ws","Ab wie vielen Punkten ist ein Prüfungsbereich nach dem IHK-Notenschlüssel mindestens „ausreichend“?",["50 Punkte","40 Punkte","60 Punkte","67 Punkte"],"92–100: sehr gut, 81–91: gut, 67–80: befriedigend, 50–66: ausreichend, 30–49: mangelhaft, 0–29: ungenügend."],
+["ws","Was muss der Ausbildende bei Beendigung der Ausbildung ausstellen?",["Ein schriftliches Zeugnis, auf Verlangen mit Angaben zu Verhalten und Leistung","Nur eine mündliche Bestätigung","Das Prüfungszeugnis der IHK","Nichts, wenn die Prüfung bestanden wurde"],"§ 16 BBiG: einfaches Zeugnis immer, qualifiziertes Zeugnis auf Verlangen."],
+["ws","Wozu dient der Ausbildungsnachweis (Berichtsheft)?",["Er dokumentiert den Ausbildungsverlauf und ist Voraussetzung für die Zulassung zur Abschlussprüfung","Er ersetzt die Berufsschule","Er dient der Lohnabrechnung","Er ist nur freiwillig zu führen"],"Der Ausbildende muss ihn regelmäßig durchsehen; die Ausbildungszeit für das Führen ist Arbeitszeit."],
+["ws","Ab welcher Betriebsgröße gilt grundsätzlich der allgemeine Kündigungsschutz nach dem Kündigungsschutzgesetz?",["Mehr als 10 Arbeitnehmer, nach 6 Monaten Betriebszugehörigkeit","Ab 1 Arbeitnehmer sofort","Ab 50 Arbeitnehmern","Ab 5 Arbeitnehmern nach 1 Monat"],"Die Kündigung muss dann sozial gerechtfertigt sein: personen-, verhaltens- oder betriebsbedingt."]
+];
+const KEY='lagerlogistik-ihk-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const grade=p=>p>=92?[1,'sehr gut']:p>=81?[2,'gut']:p>=67?[3,'befriedigend']:p>=50?[4,'ausreichend']:p>=30?[5,'mangelhaft']:[6,'ungenügend'];
+let store={stats:{},wrong:[],cfg:{mode:'ueben',topics:Object.keys(T),n:20}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
+let S=null,confirmEnd=false,resetAsk=false;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},store,{session:S})))}catch(e){}}
+function make(cfg,pool){
+  let ids=pool?pool.slice():Q.map((_,i)=>i).filter(i=>cfg.topics.includes(Q[i][0]));
+  ids=shuffle(ids);if(!pool)ids=ids.slice(0,cfg.n);
+  return {mode:cfg.mode,items:ids.map(q=>({q,o:shuffle([0,1,2,3]),p:null})),i:0,done:false,t0:Date.now(),lim:cfg.mode==='pruefung'?ids.length*90:0,tag:pool?'Fehlerkiste':''};
+}
+function record(it){
+  const st=store.stats[it.q]||[0,0];
+  if(it.p===0){st[0]++;store.wrong=store.wrong.filter(x=>x!==it.q)}
+  else{st[1]++;if(!store.wrong.includes(it.q))store.wrong.push(it.q)}
+  store.stats[it.q]=st;
+}
+const left=()=>Math.max(0,Math.round(S.lim-(Date.now()-S.t0)/1000));
+function bar(id){let s=(id+1)*7919%2147483647,x=0,r='';for(let k=0;k<36;k++){s=s*16807%2147483647;const w=1+s%3;if(k%2===0)r+=`<rect x="${x}" width="${w}" height="26"/>`;x+=w}return `<svg viewBox="0 0 ${x} 26" aria-hidden="true">${r}</svg>`}
+function cardHTML(){
+  const it=S.items[S.i],q=Q[it.q],n=S.items.length,ans=it.p!==null,ex=S.mode==='pruefung',last=S.i===n-1;
+  const opts=it.o.map((d,k)=>{let c='opt';if(ex){if(it.p===d)c+=' sel'}else if(ans){if(d===0)c+=' ok';else if(it.p===d)c+=' no'}
+    return `<button class="${c}" data-k="${k}" ${!ex&&ans?'disabled':''} aria-pressed="${it.p===d}"><span class="k">${'ABCD'[k]}</span><span>${esc(q[2][d])}</span></button>`}).join('');
+  let fb='';
+  if(!ex&&ans){const r=it.p===0;fb=`<div class="fb ${r?'':'bad'}"><strong>${r?'Richtig.':'Leider falsch. Richtig ist: '+esc(q[2][0])}</strong>${esc(q[3])}</div>`}
+  let nav;
+  if(ex){const done=S.items.filter(x=>x.p!==null).length;
+    nav=`<button class="btn" data-a="prev" ${S.i===0?'disabled':''}>Zurück</button><span class="hint">${done} von ${n} beantwortet</span>`+(last?'<button class="btn go" data-a="end">Abgeben</button>':'<button class="btn go" data-a="next">Weiter</button>');
+    if(confirmEnd){const u=n-done;nav+=`<div class="confirm"><span>Noch ${u} ${u===1?'Frage':'Fragen'} offen. Offene Fragen zählen als falsch.</span><button class="btn go" data-a="endok">Trotzdem abgeben</button><button class="btn" data-a="endno">Weiter bearbeiten</button></div>`}
+  }else nav=`<span class="hint">Tasten 1 bis 4 wählen, Enter für weiter</span><button class="btn go" data-a="${last?'end':'next'}" ${ans?'':'disabled'}>${last?'Auswertung':'Weiter'}</button>`;
+  return `<div class="lt"><div><b>Frage ${S.i+1} / ${n}</b><span>${esc(T[q[0]])}</span></div><div class="code">${bar(it.q)}<span>LP-${String(it.q+1).padStart(3,'0')}</span></div></div>
+  <div class="body"><h2 class="q" id="qt" tabindex="-1">${esc(q[1])}</h2><div class="opts">${opts}</div>${fb}<div class="nav">${nav}</div></div>`;
+}
+function resultHTML(){
+  const n=S.items.length,r=S.items.filter(x=>x.p===0).length,pts=Math.floor(r/n*100),[g,w]=grade(pts),ok=pts>=50;
+  const tp={};S.items.forEach(it=>{const t=Q[it.q][0];tp[t]=tp[t]||[0,0];tp[t][1]++;if(it.p===0)tp[t][0]++});
+  const bars=Object.keys(T).filter(t=>tp[t]).map(t=>{const p=Math.round(tp[t][0]/tp[t][1]*100);return `<div class="br"><span>${esc(T[t])}</span><div class="bar"><span style="width:${p}%"></span></div><em>${tp[t][0]} / ${tp[t][1]}</em></div>`}).join('');
+  const wr=S.items.filter(x=>x.p!==0).map(it=>{const q=Q[it.q];return `<li><b>${esc(q[1])}</b><span>Deine Antwort: ${it.p===null?'keine':esc(q[2][it.p])}</span><span class="r">Richtig: ${esc(q[2][0])}</span><span class="hint">${esc(q[3])}</span></li>`}).join('');
+  return `<div class="lt"><div><b>Auswertung</b><span>${S.mode==='pruefung'?'Prüfungssimulation':'Übungsrunde'}${S.tag?' · '+S.tag:''}</span></div><div class="code">${bar(999)}</div></div>
+  <div class="res"><div class="score"><div class="big">${pts}<small> von 100 Punkten</small></div><div class="verdict">Note ${g}, ${w}<span class="tag ${ok?'':'bad'}">${ok?'bestanden':'nicht bestanden'}</span><div class="hint">${r} von ${n} Fragen richtig · bestanden ab 50 Punkten</div></div></div>
+  <div class="bars">${bars}</div>
+  <div class="nav" style="margin:0 0 24px">${n-r?`<button class="btn go" data-a="redo">Falsche Fragen wiederholen (${n-r})</button>`:''}<button class="btn" data-a="start">Neue Runde</button></div>
+  ${wr?`<h3 style="font-size:24px;margin:0 0 12px">Falsch beantwortet</h3><ul class="wl">${wr}</ul>`:'<p>Alles richtig. Sehr gut!</p>'}</div>`;
+}
+function renderRack(){
+  const n=S.items.length,rk=$('#rack');
+  rk.style.setProperty('--c',n<=30?5:10);
+  rk.innerHTML=S.items.map((it,k)=>{let c='slot';const a=it.p!==null;
+    if(S.done||(S.mode==='ueben'&&a))c+=it.p===0?' ok':' no';else if(a)c+=' fill';
+    if(k===S.i&&!S.done)c+=' cur';
+    return `<button class="${c}" data-j="${k}" aria-label="Frage ${k+1}"><i>${k+1}</i><b></b></button>`}).join('');
+  const ans=S.items.filter(x=>x.p!==null).length,rt=S.items.filter(x=>x.p===0).length;
+  $('#rtitle').textContent=(S.mode==='pruefung'?'Prüfungssimulation':'Übungsrunde')+(S.tag?' · '+S.tag:'');
+  $('#tally').innerHTML=S.mode==='pruefung'&&!S.done
+    ?`<div><strong>${ans}</strong>beantwortet</div><div><strong>${n-ans}</strong>offen</div><div><strong id="timer"></strong>Restzeit</div>`
+    :`<div><strong>${rt}</strong>richtig</div><div><strong>${S.done?n-rt:ans-rt}</strong>falsch</div><div><strong>${S.done?0:n-ans}</strong>offen</div>`;
+}
+function renderSetup(){
+  const c=store.cfg,act=document.activeElement&&document.activeElement.closest('#setup')?document.activeElement.id:'';
+  let tot=0,rt=0;Object.values(store.stats).forEach(s=>{tot+=s[0]+s[1];rt+=s[0]});
+  const chips=Object.keys(T).map(t=>{let a=0,b=0;const cnt=Q.filter((q,i)=>{if(q[0]!==t)return false;const s=store.stats[i];if(s){a+=s[0];b+=s[0]+s[1]}return true}).length;
+    return `<button class="chip" id="t-${t}" data-t="${t}" aria-pressed="${c.topics.includes(t)}"><span>${esc(T[t])}</span><small>${cnt} Fragen${b?' · '+Math.round(a/b*100)+' % richtig':''}</small></button>`}).join('');
+  const mins=Math.min(c.n,Q.filter(q=>c.topics.includes(q[0])).length)*1.5;
+  $('#setup').innerHTML=`<h3>Neue Runde</h3>
+  <div class="seg" role="group" aria-label="Modus"><button id="m-ueben" data-m="ueben" aria-pressed="${c.mode==='ueben'}">Üben</button><button id="m-pruefung" data-m="pruefung" aria-pressed="${c.mode==='pruefung'}">Prüfung simulieren</button></div>
+  <p class="small">${c.mode==='ueben'?'Nach jeder Antwort siehst du sofort die Lösung mit Erklärung.':`Ohne Lösungen bis zur Abgabe, ${String(mins).replace('.',',')} Minuten Zeit, Auswertung nach IHK-Notenschlüssel.`}</p>
+  <div class="rowc" style="justify-content:space-between"><b>Themen</b><span><button class="link" id="all" data-a="all">alle</button> · <button class="link" id="none" data-a="none">keine</button></span></div>
+  <div class="chips">${chips}</div>
+  <div class="rowc"><label for="anz">Fragen</label><select id="anz">${[10,20,30,50,999].map(v=>`<option value="${v}" ${c.n===v?'selected':''}>${v===999?'alle':v}</option>`).join('')}</select>
+  <button class="btn go" id="start" data-a="start" ${c.topics.length?'':'disabled'}>Runde starten</button></div>
+  <div class="rowc"><button class="btn" id="box" data-a="box" ${store.wrong.length?'':'disabled'}>Fehlerkiste üben (${store.wrong.length})</button></div>
+  <p class="small">${tot?`Bisher ${tot} Antworten, ${Math.round(rt/tot*100)} % richtig.`:'Noch keine Statistik.'} Gespeichert nur in diesem Browser.
+  ${tot?(resetAsk?` Wirklich löschen? <button class="link" id="rok" data-a="resetok">Ja, löschen</button> <button class="link" id="rno" data-a="resetno">Abbrechen</button>`:` <button class="link" id="reset" data-a="reset">Statistik zurücksetzen</button>`):''}</p>`;
+  if(act){const el=document.getElementById(act);if(el)el.focus()}
+}
+function render(){renderRack();$('#card').innerHTML=S.done?resultHTML():cardHTML();renderSetup();tick()}
+const focusQ=()=>{const h=$('#qt')||$('#card');if(h&&window.innerWidth>760)h.focus({preventScroll:true})};
+function pick(k){
+  if(S.done)return;const it=S.items[S.i],d=it.o[k];
+  if(S.mode==='ueben'){if(it.p!==null)return;it.p=d;record(it)}else it.p=it.p===d?null:d;
+  confirmEnd=false;persist();render();
+}
+function go(d){S.i=Math.max(0,Math.min(S.items.length-1,S.i+d));confirmEnd=false;persist();render();focusQ()}
+function finish(){if(S.done)return;if(S.mode==='pruefung')S.items.forEach(record);S.done=true;confirmEnd=false;persist();render();window.scrollTo({top:0})}
+function begin(s){S=s;confirmEnd=false;persist();render();window.scrollTo({top:0});focusQ()}
+function tick(){const el=$('#timer');if(!S||S.mode!=='pruefung'||S.done)return;const l=left();if(el)el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;if(l<=0)finish()}
+setInterval(tick,1000);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!S)return;
+  if(b.dataset.k!==undefined)return pick(+b.dataset.k);
+  if(b.dataset.j!==undefined){if(!S.done){S.i=+b.dataset.j;confirmEnd=false;persist();render()}return}
+  if(b.dataset.m){store.cfg.mode=b.dataset.m;persist();renderSetup();return}
+  if(b.dataset.t){const t=b.dataset.t,ts=store.cfg.topics;store.cfg.topics=ts.includes(t)?ts.filter(x=>x!==t):ts.concat(t);persist();renderSetup();return}
+  const a=b.dataset.a;
+  if(a==='next')go(1);else if(a==='prev')go(-1);
+  else if(a==='end'){if(S.mode==='pruefung'&&S.items.some(x=>x.p===null)){confirmEnd=true;render()}else finish()}
+  else if(a==='endok')finish();else if(a==='endno'){confirmEnd=false;render()}
+  else if(a==='start'){if(store.cfg.topics.length)begin(make(store.cfg))}
+  else if(a==='box'){if(store.wrong.length)begin(make({mode:'ueben'},store.wrong.filter(i=>Q[i])))}
+  else if(a==='redo'){const ids=S.items.filter(x=>x.p!==0).map(x=>x.q);if(ids.length)begin(Object.assign(make({mode:'ueben'},ids),{tag:'Wiederholung'}))}
+  else if(a==='all'){store.cfg.topics=Object.keys(T);persist();renderSetup()}
+  else if(a==='none'){store.cfg.topics=[];persist();renderSetup()}
+  else if(a==='reset'){resetAsk=true;renderSetup()}
+  else if(a==='resetno'){resetAsk=false;renderSetup()}
+  else if(a==='resetok'){store.stats={};store.wrong=[];resetAsk=false;persist();renderSetup()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='anz'){store.cfg.n=+e.target.value;persist();renderSetup()}});
+document.addEventListener('keydown',e=>{
+  if(!S||S.done||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input,textarea'))return;
+  let m=-1;if(e.key.length===1){m='1234'.indexOf(e.key);if(m<0)m='abcd'.indexOf(e.key.toLowerCase())}
+  if(m>=0){e.preventDefault();pick(m);return}
+  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const b=document.querySelector('#card [data-a=next],#card [data-a=end]');if(b&&!b.disabled){e.preventDefault();b.click()}}
+  if(S.mode==='pruefung'&&e.key==='ArrowRight')go(1);
+  if(S.mode==='pruefung'&&e.key==='ArrowLeft')go(-1);
+});
+$('#cnt').textContent=Q.length;
+const valid=s=>s&&Array.isArray(s.items)&&s.items.length&&s.items.every(x=>Q[x.q]&&Array.isArray(x.o));
+window.claude?.hot?.snapshot?.(()=>({S,store}));
+const start=d=>{
+  if(d&&d.store)store=d.store;
+  S=d&&valid(d.S)?d.S:valid(store.session)?store.session:null;
+  delete store.session;
+  if(!Array.isArray(store.cfg.topics))store.cfg.topics=Object.keys(T);
+  if(!S)S=make(store.cfg);
+  S.i=Math.min(S.i||0,S.items.length-1);
+  persist();render();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
