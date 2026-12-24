@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17212b">
+<title>Versuri live în română</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317212b'/><path d='M7 12h18M7 20h11' stroke='%23ffc857' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section id="start">
+    <h1>Pune o melodie.<br>Citești versurile în română.</h1>
+    <p class="lead">Aplicația ascultă cântecul, recunoaște limba și traduce fiecare vers pe măsură ce se cântă. Sunetul nu părăsește dispozitivul tău.</p>
+    <div class="sources">
+      <button type="button" data-source="mic"><strong>Microfon</strong><span>Muzica se aude în cameră</span></button>
+      <button type="button" data-source="tab"><strong>Filă din browser</strong><span>YouTube, Spotify Web…</span></button>
+      <button type="button" data-source="file"><strong>Fișier audio</strong><span>MP3, WAV, M4A…</span></button>
+    </div>
+    <p class="quality">
+      <label for="preset">Calitate</label>
+      <select id="preset">
+        <option value="rapid">Rapid: descarcă cam 300 MB</option>
+        <option value="echilibrat">Echilibrat: descarcă cam 1,4 GB</option>
+        <option value="precis">Precis: descarcă cam 1,9 GB</option>
+      </select>
+      <span id="presetNote"></span>
+    </p>
+    <p id="message" role="alert" hidden></p>
+  </section>
+
+  <section id="live" hidden>
+    <div id="loading">
+      <p id="loadText">Pregătesc modelele…</p>
+      <progress id="loadBar" max="1" value="0" aria-labelledby="loadText"></progress>
+      <p class="hint">Se descarcă o singură dată, apoi rămân în browser.</p>
+    </div>
+    <p id="waiting" class="hint" hidden>Versurile apar aici la câteva secunde după ce se cântă.</p>
+    <ol id="lines" aria-live="polite"></ol>
+    <p id="partial" hidden></p>
+  </section>
+</main>
+
+<footer id="bar" hidden>
+  <div id="status"><span id="meter"><i></i></span><span id="statusText"></span></div>
+  <audio id="player" controls hidden></audio>
+  <div class="controls">
+    <label>Limba <select id="lang"><option value="">Detectează</option></select></label>
+    <button type="button" id="smaller" aria-label="Text mai mic">A−</button>
+    <button type="button" id="bigger" aria-label="Text mai mare">A+</button>
+    <button type="button" id="save" disabled>Salvează versurile</button>
+    <button type="button" id="stop">Oprește</button>
+  </div>
+</footer>
+<input type="file" id="file" accept="audio/*,video/mp4,video/webm" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
