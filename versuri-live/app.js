@@ -13,7 +13,20 @@ let runs = 0;
 let lineKey = 0;
 const rows = new Map(); // key → { orig, ro, el }
 
+multithread();
 init();
+
+// Fără aceste antete modelele folosesc un singur nucleu. Reîncărcăm pagina o dată, la prima vizită.
+async function multithread() {
+  if (crossOriginIsolated || !navigator.serviceWorker) return;
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    if (sessionStorage.getItem('sw') || run) return;
+    sessionStorage.setItem('sw', '1');
+    location.reload();
+  } catch { /* merge și fără, doar mai lent */ }
+}
 
 async function init() {
   for (const [code, [name]] of Object.entries(LANGS)) $('lang').add(new Option(name, code));

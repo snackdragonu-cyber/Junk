@@ -10,6 +10,10 @@ python3 porneste.py
 
 Se deschide `http://localhost:8080`. Recomandat: Chrome sau Edge pe un calculator cu placă grafică.
 
+## Pe GitHub Pages
+
+În repo: **Settings → Pages → Deploy from a branch**, alege ramura și `/ (root)`, apoi **Save**. Aplicația apare la `https://<utilizator>.github.io/<repo>/versuri-live/`.
+
 Pentru telefon, folderul trebuie pus pe orice găzduire statică cu **https** (GitHub Pages, Netlify, Cloudflare Pages), fiindcă browserele permit microfonul doar pe https sau localhost.
 
 ## Surse de sunet
